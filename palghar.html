@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Palghar — Observation Sheet</title>
+<style>
+  :root {
+    --primary: #1a4d7c;
+    --accent: #0f8a5f;
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --border: #d7e0ea;
+    --text: #1f2937;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 96px;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  header p { margin: 4px 0 0; font-size: 12px; opacity: 0.92; }
+  .back-link {
+    color: #fff; text-decoration: none; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .subhint { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+  select, input[type="text"], input[type="time"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,77,124,0.12);
+  }
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0 4px;
+    color: #334155;
+  }
+  .meta-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badge {
+    font-size: 12px; padding: 4px 9px; border-radius: 999px;
+    background: #e8f1f8; color: var(--primary); font-weight: 600;
+  }
+  .badge.done { background: #dcfce7; color: #166534; }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .badge.cue { background: #f1f5f9; color: #334155; font-weight: 500; }
+
+  details.jogger {
+    margin-top: 10px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  details.jogger summary {
+    font-size: 13px; font-weight: 700; color: #92400e; cursor: pointer;
+  }
+  .jogger-body {
+    margin-top: 8px; font-size: 13px; line-height: 1.45; color: #451a03;
+    white-space: pre-wrap;
+  }
+
+  .radio-row { display: flex; gap: 12px; margin-top: 4px; }
+  .radio-pill {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+    font-weight: 600; cursor: pointer; background: #fff;
+  }
+  .radio-pill input { width: 18px; height: 18px; accent-color: var(--primary); }
+  .time-helper { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+
+  .obs-item {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px; background: #fafcff;
+  }
+  .obs-check {
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .obs-check input[type="checkbox"] {
+    width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0; accent-color: var(--primary);
+  }
+  .obs-remarks { margin-top: 8px; }
+  .obs-remarks input { font-size: 13px; padding: 8px 10px; }
+
+  .nav-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 8px;
+    font-size: 13px; font-weight: 700; cursor: pointer; flex: 1; text-align: center;
+  }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--accent); color: #fff; }
+  .btn-whatsapp { background: #16a34a; color: #fff; }
+
+  .footer-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--border);
+    padding: 10px 10px; z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .footer-inner { max-width: 760px; margin: 0 auto; display: flex; gap: 6px; }
+
+  .complete-toggle {
+    display: flex; align-items: center; gap: 10px;
+    background: #ecfdf5; border: 1px solid #a7f3d0;
+    padding: 12px; border-radius: 10px; font-weight: 700; color: #065f46; cursor: pointer;
+  }
+  .complete-toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px;
+    font-size: 13px; z-index: 60; display: none; max-width: 92%; text-align: center;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+  }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 560px; width: 100%;
+    padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 16px; color: var(--primary); }
+  .modal p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+  .modal textarea { height: 180px; font-family: monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Palghar District — Observation Sheet</h1>
+    <a class="back-link" href="index.html">← All Districts</a>
+  </div>
+  <p id="progressText">Loading interviews...</p>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <!-- Interview Selector + Moderator Filter -->
+  <div class="card">
+    <h2>Select Interview</h2>
+    <div id="modFilterWrap" style="margin-bottom:8px; display:none;">
+      <label class="field-label" for="modFilter" style="margin-top:0;">Filter by Moderator</label>
+      <select id="modFilter"></select>
+    </div>
+
+    <label class="field-label" for="recordSelect" style="margin-top:0;">Interview</label>
+    <select id="recordSelect"></select>
+    <div class="meta-badges" id="metaBadges"></div>
+
+    <!-- Memory Jogger -->
+    <details class="jogger" id="joggerBox">
+      <summary>💡 Memory Jogger (Transcript Intro & Audio Cues)</summary>
+      <div class="meta-badges" id="cueBadges" style="margin-top:8px;"></div>
+      <div class="jogger-body" id="joggerText"></div>
+    </details>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" type="button" onclick="stepRecord(-1)">← Previous</button>
+      <button class="btn btn-secondary" type="button" onclick="stepRecord(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="card">
+    <h2>1. Session Details</h2>
+    <p class="subhint">Pre-filled from transcript metadata. Verify and fill Start/End Time & Observer.</p>
+
+    <label class="field-label" for="f_geo">State / District / Block / Village (one per line)</label>
+    <textarea id="f_geo" rows="3" placeholder="Maharashtra&#10;Dhule District&#10;Dhule Block"></textarea>
+
+    <label class="field-label" for="f_date">Date of Interview</label>
+    <input type="text" id="f_date" placeholder="e.g., 11 December 2026" />
+
+    <label class="field-label" for="f_time">Start and End Time of Interview</label>
+    <input type="text" id="f_time" placeholder="e.g., 11:43-12:37 PM" />
+    <div class="time-helper">
+      <div>
+        <span style="font-size:11px;color:#64748b;">Pick Start (auto-fills End):</span>
+        <input type="time" id="pickStart" onchange="onStartPicked()" />
+      </div>
+      <div>
+        <span style="font-size:11px;color:#64748b;">Adjust End (optional):</span>
+        <input type="time" id="pickEnd" onchange="syncTimeRange()" />
+      </div>
+    </div>
+
+    <label class="field-label">Type of Interview</label>
+    <div class="radio-row">
+      <label class="radio-pill"><input type="radio" name="f_type" value="KII" /> KII</label>
+      <label class="radio-pill"><input type="radio" name="f_type" value="FGD" /> FGD</label>
+    </div>
+
+    <label class="field-label" for="f_participant">Participant Name and Designation</label>
+    <input type="text" id="f_participant" placeholder="Name – Designation" />
+
+    <label class="field-label" for="f_moderator">Interviewer / Moderator</label>
+    <input type="text" id="f_moderator" />
+
+    <label class="field-label" for="f_observer">Observer / Note-taker</label>
+    <input type="text" id="f_observer" placeholder="Enter Observer / Note-taker name" />
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <h2>2. Non-verbal Expressions and Behaviour</h2>
+    <p class="subhint">Tick all applicable observations noted during the interaction and add remarks if relevant.</p>
+    <div id="sec2Container"></div>
+    <label class="field-label" for="s2_other">Other (please specify)</label>
+    <input type="text" id="s2_other" placeholder="Any other non-verbal expression or behaviour..." />
+  </div>
+
+  <!-- Section 3 -->
+  <div class="card">
+    <h2>3. Additional Points Shared After Recording</h2>
+    <p class="subhint">Tick all applicable types of information shared after the recording stopped and add remarks.</p>
+    <div id="sec3Container"></div>
+    <label class="field-label" for="s3_other">Other (please specify)</label>
+    <input type="text" id="s3_other" placeholder="Any other off-record point shared..." />
+  </div>
+
+  <!-- Section 4 -->
+  <div class="card">
+    <h2>4. Other Relevant Observations</h2>
+    <p class="subhint">Record any other contextual information, incidents, or observations that help interpret the interaction.</p>
+    <textarea id="f_sec4" rows="5" placeholder="Write observations here..."></textarea>
+  </div>
+
+  <!-- Completion checkbox -->
+  <div class="card">
+    <label class="complete-toggle">
+      <input type="checkbox" id="f_completed" />
+      <span>Mark this interview observation as Completed</span>
+    </label>
+  </div>
+</div>
+
+<div class="footer-bar">
+  <div class="footer-inner">
+    <button class="btn btn-whatsapp" type="button" onclick="shareOrDownload()">Share / Send File</button>
+    <button class="btn btn-primary" type="button" onclick="downloadJSON()">Download .json</button>
+    <button class="btn btn-secondary" type="button" onclick="openCopyModal()">Copy Text</button>
+  </div>
+</div>
+
+<!-- Copy for WhatsApp Modal -->
+<div class="modal-bg" id="copyModal">
+  <div class="modal">
+    <h3>Copy Data for WhatsApp</h3>
+    <p>Tap <b>Copy Text</b> below, then paste it directly into WhatsApp chat.</p>
+    <textarea id="copyTextArea" readonly></textarea>
+    <div class="nav-row">
+      <button class="btn btn-success" type="button" onclick="copyTextNow()">Copy Text</button>
+      <button class="btn btn-secondary" type="button" onclick="closeCopyModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const INITIAL_DATA = [{"id": "Block KII_Palghar_Palghar_Aganwadi Worker", "source_file": "Block KII_Palghar_Palghar_Aganwadi Worker.docx", "audio_file_name": "Block KII_Palghar_Palghar_Aganwadi Worker", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "61 minutes", "duration_minutes": 61, "transcriber": "Prathamesh Pagdhare", "memory_jogger": "Respondent: My name is Anusaya Chandu Balshi. (pause) Shigaon Khutad Belpada Anganwadi centre. (pause) I have been serving in the Anganwadi for 21 years.\n\nRespondent: As an Anganwadi Sevika, pregnant and lactating mothers come under our purview, children from zero to six months are there, adolescents are there. (pause) And we also have to provide health services. In that, we have to conduct meetings for adolescent girls.", "transcript_cues": {"pause": 18, "crosstalk": 1, "background_noise": 2, "laughs": 1, "inaudible": 3}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "2 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Anusaya Chandu Balshi – Anganwadi Worker", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_ASHA 2", "source_file": "Block KII_Palghar_Palghar_ASHA 2.docx", "audio_file_name": "Block KII_Palghar_Palghar_ASHA 2", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "36 minutes", "duration_minutes": 36, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Hello.\n\nRespondent: Obesity, obesity also comes under it, right? (crosstalk)", "transcript_cues": {"pause": 22, "crosstalk": 1, "background_noise": 0, "laughs": 2, "inaudible": 1}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon (Sub-centre: Shigaon; PHC: Tarapur; Hamlets: Tandelpada.", "interview_date": "11 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Kamal Balu Tandel – ASHA Worker", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_ASHA", "source_file": "Block KII_Palghar_Palghar_ASHA.docx", "audio_file_name": "Block KII_Palghar_Palghar_ASHA", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "75 minutes", "duration_minutes": 75, "transcriber": "Prathamesh Pagdhare", "memory_jogger": "Respondent: Please do that.\n\nRespondent: Uh-huh.", "transcript_cues": {"pause": 7, "crosstalk": 5, "background_noise": 0, "laughs": 2, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "5 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Sundar Suresh Kavate – ASHA Worker", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_CRP SHG Member", "source_file": "Block KII_Palghar_Palghar_CRP SHG Member.docx", "audio_file_name": "Block KII_Palghar_Palghar_CRP SHG Member", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "52 minutes", "duration_minutes": 52, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Yes.\n\nRespondent: Yes, yes, that is fine, that is fine.", "transcript_cues": {"pause": 8, "crosstalk": 15, "background_noise": 2, "laughs": 3, "inaudible": 2}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "2 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Parna Sunil Morga – Udyog Sakhi (CRP - SHG Member)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_Gram Panchayat Member", "source_file": "Block KII_Palghar_Palghar_Gram Panchayat Member.docx", "audio_file_name": "Block KII_Palghar_Palghar_Gram Panchayat Member", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "49 minutes", "duration_minutes": 49, "transcriber": "Prathmesh", "memory_jogger": "Respondent: Yes.\n\nRespondent: Yes.", "transcript_cues": {"pause": 9, "crosstalk": 7, "background_noise": 7, "laughs": 9, "inaudible": 2}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "12 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Pachchan Sumda – Gram Panchayat Member", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_JAS Member", "source_file": "Block KII_Palghar_Palghar_JAS Member.docx", "audio_file_name": "Block KII_Palghar_Palghar_JAS Member", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "44 minutes", "duration_minutes": 44, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Yes.\n\nRespondent: Yes.", "transcript_cues": {"pause": 28, "crosstalk": 0, "background_noise": 0, "laughs": 0, "inaudible": 2}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Dadade.", "interview_date": "5 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Renuka Dude – Jan Arogya Samiti (JAS) Member", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_Live Condition", "source_file": "Block KII_Palghar_Palghar_Live Condition.docx", "audio_file_name": "Block KII_Palghar_Palghar_Live Condition", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "40 minutes", "duration_minutes": 40, "transcriber": "Prathmesh", "memory_jogger": "", "transcript_cues": {"pause": 8, "crosstalk": 14, "background_noise": 3, "laughs": 3, "inaudible": 6}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "12 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Lakhma Vithya Shilar – Person with Lived Condition (Farmer)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_Medical Officer", "source_file": "Block KII_Palghar_Palghar_Medical Officer.docx", "audio_file_name": "Block KII_Palghar_Palghar_Medical Officer", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "48 minutes", "duration_minutes": 48, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Yes.\n\nRespondent: Okay.", "transcript_cues": {"pause": 11, "crosstalk": 9, "background_noise": 4, "laughs": 4, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "11 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Dr Krutika Patil – Medical Officer (BAMS)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_Tribal Healer", "source_file": "Block KII_Palghar_Palghar_Tribal Healer.docx", "audio_file_name": "Block KII_Palghar_Palghar_Tribal Healer", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "41 minutes", "duration_minutes": 41, "transcriber": "Prathmesh", "memory_jogger": "Respondent: Namaskar (greetings).\n\nRespondent: Okay.", "transcript_cues": {"pause": 24, "crosstalk": 17, "background_noise": 3, "laughs": 0, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "13 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Vasant Koma – Traditional Healer (Farmer)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_VHSNC_Member", "source_file": "Block KII_Palghar_Palghar_VHSNC_Member.docx", "audio_file_name": "Block KII_Palghar_Palghar_VHSNC_Member", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "48 minutes", "duration_minutes": 48, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Yes. My name is Reena Shantaram Narle. My work area is Sundipada, Gallipada, Bandepada. And VHSNC Sumegaon.\n\nRespondent: The sub-centre is Hanuman Nagar.", "transcript_cues": {"pause": 28, "crosstalk": 3, "background_noise": 4, "laughs": 4, "inaudible": 1}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon (Sumegaon; area covering Sundipada.", "interview_date": "9 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Reena Shantaram Narle – VHSNC Member", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Palghar_Youth Leader", "source_file": "Block KII_Palghar_Palghar_Youth Leader.docx", "audio_file_name": "Block KII_Palghar_Palghar_Youth Leader", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "39 minutes", "duration_minutes": 39, "transcriber": "Prathmesh", "memory_jogger": "Respondent: Yes.\n\nRespondent: Yes.", "transcript_cues": {"pause": 8, "crosstalk": 0, "background_noise": 1, "laughs": 1, "inaudible": 1}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: shigaon.", "interview_date": "12 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Subhash Chintaman Lilka – Youth Leader (Gram Panchayat)", "moderator": "Saibu Vaidu & Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Vikramgad_Live Condition", "source_file": "Block KII_Palghar_Vikramgad_Live Condition.docx", "audio_file_name": "Block KII_Palghar_Vikramgad_Live Condition", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "45 minutes", "duration_minutes": 45, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Namaskar (greetings).\n\nRespondent: Yes.", "transcript_cues": {"pause": 30, "crosstalk": 26, "background_noise": 7, "laughs": 6, "inaudible": 1}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "6 December 2024", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Marya Lahanu Gond – Farmer (Person with Lived Condition – Diabetes)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Vikramgad_MO", "source_file": "Block KII_Palghar_Vikramgad_MO.docx", "audio_file_name": "Block KII_Palghar_Vikramgad_MO", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "72 minutes", "duration_minutes": 72, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Okay.\n\nRespondent: I am Dr. Amarkant Baranwal. (pause) This is the Dholari Budruk sub-centre under Talwada PHC. (pause) My current posting is here.", "transcript_cues": {"pause": 27, "crosstalk": 2, "background_noise": 0, "laughs": 5, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dholari Budruk (also covering Dadade and Khadki).", "interview_date": "8 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Dr. Amarkant Baranwal – Medical Officer (MO) In-charge", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Vikramgad_Palghar_Principal_Middle School", "source_file": "Block KII_Palghar_Vikramgad_Palghar_Principal_Middle School.docx", "audio_file_name": "Block KII_Palghar_Vikramgad_Palghar_Principal_Middle School", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "20 minutes", "duration_minutes": 20, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Okay.\n\nRespondent: We will get to know, right, how it was done and all?", "transcript_cues": {"pause": 1, "crosstalk": 0, "background_noise": 3, "laughs": 0, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "3 November 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Shashi Yashwant Tarvi – Principal, Middle School", "moderator": "Saibu", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Vikramgad_Taluka Health Officer", "source_file": "Block KII_Palghar_Vikramgad_Taluka Health Officer.docx", "audio_file_name": "Block KII_Palghar_Vikramgad_Taluka Health Officer", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "18 minutes", "duration_minutes": 18, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Yes.\n\nRespondent: The responsibility right now is to get screening done by the field staff. Yes. According to whatever the screening guidelines are, if the readings come to a certain level, then we have to start treatment for them and take their follow-up. Screening has to be completed for everyone who is above thirty years ...", "transcript_cues": {"pause": 10, "crosstalk": 0, "background_noise": 1, "laughs": 0, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "2 November 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Dr Sandeep Vthoba Nimbalkar – Taluka Health Officer", "moderator": "Saibu", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_Vikramgad_Tribal Community Leader", "source_file": "Block KII_Palghar_Vikramgad_Tribal Community Leader.docx", "audio_file_name": "Block KII_Palghar_Vikramgad_Tribal Community Leader", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "43 minutes", "duration_minutes": 43, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: Namaskar (greetings).\n\nRespondent: Yes.", "transcript_cues": {"pause": 7, "crosstalk": 5, "background_noise": 6, "laughs": 2, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Kadupada.", "interview_date": "6 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Kiran Gond – Tribal Community Leader (Farmer)", "moderator": "Saibu Vaidu", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Block KII_Palghar_VikramgadJAS Member", "source_file": "Block KII_Palghar_VikramgadJAS Member.docx", "audio_file_name": "Block KII_Palghar_VikramgadJAS Member", "district": "Palghar", "interaction_subtype": "Block KII", "recording_time": "44 minutes", "duration_minutes": 44, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Yes.\n\nRespondent: I am the ANM of Dadade Sub-Centre. Also, my name is included in the Jan Arogya Samiti (People's Health Committee). So, we work under Talwada PHC. And, I mean, we do work in the Jan Arogya Samiti (People's Health Committee), of course, but since you are talking about NCDs, under NCDs we check BP, sugar, and ...", "transcript_cues": {"pause": 21, "crosstalk": 0, "background_noise": 1, "laughs": 0, "inaudible": 2}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "5 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Renuka Dude – ANM, Dadade Sub-Centre and Jan Arogya Samiti (JAS) Member", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "District KII_Palghar_Palghar_Principal", "source_file": "District KII_Palghar_Palghar_Principal.docx", "audio_file_name": "District KII_Palghar_Palghar_Principal", "district": "Palghar", "interaction_subtype": "District KII", "recording_time": "54 minutes", "duration_minutes": 54, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Contact number... there is no mobile number in this, right?\n\nRespondent: How is it over here, the curtain... (crosstalk) (background noise)", "transcript_cues": {"pause": 17, "crosstalk": 8, "background_noise": 4, "laughs": 10, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Dadade.", "interview_date": "11 December 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Dayanand Vidhate – School Principal (EMRS)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "District KII_Palghar_Vikramgad_WCD Program Officer", "source_file": "District KII_Palghar_Vikramgad_WCD Program Officer.docx", "audio_file_name": "District KII_Palghar_Vikramgad_WCD Program Officer", "district": "Palghar", "interaction_subtype": "District KII", "recording_time": "19 minutes", "duration_minutes": 19, "transcriber": "Prathamesh Jadhav", "memory_jogger": "Respondent: They have provided it.\n\nRespondent: Okay, that is fine, fine, fine, fine.", "transcript_cues": {"pause": 1, "crosstalk": 5, "background_noise": 1, "laughs": 0, "inaudible": 0}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block", "interview_date": "3 November 2026", "start_end_time": "", "interview_type": "KII", "participant_name_designation": "Shri Vyankatrao Hundeka – District Program Officer, Zilla Parishad Palghar", "moderator": "Saibu", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_FGD_Female FGD 5", "source_file": "Palghar_FGD_Female FGD 5.docx", "audio_file_name": "Palghar_FGD_Female FGD 5", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "74 minutes", "duration_minutes": 74, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Namaskar (Hello).\n\nRespondent: Namaskar (Hello). My name is Pinky Gangade, and I work here as a cook at the Zilla Parishad (District Council) School, Shigaon.", "transcript_cues": {"pause": 43, "crosstalk": 5, "background_noise": 17, "laughs": 12, "inaudible": 11}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "9 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Female Community Members) – Community Members (Homemakers, School Cooks, Home-Based Beadwork Makers)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_FGD_Male FDG 6", "source_file": "Palghar_FGD_Male FDG 6.docx", "audio_file_name": "Palghar_FGD_Male FDG 6", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "72 minutes", "duration_minutes": 72, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Anil Dattatray Warkhanda.\n\nRespondent: I do driving on a tractor and farming.", "transcript_cues": {"pause": 2, "crosstalk": 59, "background_noise": 0, "laughs": 10, "inaudible": 27}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "13 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Male Community Members) – Community Members (Farmers, Tractor Driver, Private Sector Employees, Poultry Business Owner, Retired)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_FGD_Male FGD_4", "source_file": "Palghar_FGD_Male FGD_4.docx", "audio_file_name": "Palghar_FGD_Male FGD_4", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "78 minutes", "duration_minutes": 78, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Namaskar (Hello).\n\nRespondent: Samir Sawant.", "transcript_cues": {"pause": 12, "crosstalk": 27, "background_noise": 0, "laughs": 18, "inaudible": 8}, "state_district_block": "Maharashtra\nPalghar District\nPalghar Block\nVillage: Shigaon.", "interview_date": "10 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Male Community Members) – Community Members (Company Workers, Farmers, Drivers)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_Vikramgad_Female_FGD 2", "source_file": "Palghar_Vikramgad_Female_FGD 2.docx", "audio_file_name": "Palghar_Vikramgad_Female_FGD 2", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "73 minutes", "duration_minutes": 73, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Namaskar (greetings).\n\nRespondent: Yes.", "transcript_cues": {"pause": 27, "crosstalk": 39, "background_noise": 7, "laughs": 49, "inaudible": 7}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadale.", "interview_date": "6 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Female Community Members) – Community Members (Farmers, Agricultural Labourers)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_Vikramgad_Female_FGD 3", "source_file": "Palghar_Vikramgad_Female_FGD 3.docx", "audio_file_name": "Palghar_Vikramgad_Female_FGD 3", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "68 minutes", "duration_minutes": 68, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Yes.\n\nRespondent: Urmila Dilip Bhavar.", "transcript_cues": {"pause": 4, "crosstalk": 58, "background_noise": 6, "laughs": 47, "inaudible": 7}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadade.", "interview_date": "7 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Female Community Members) – Community Members (Farmers)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}, {"id": "Palghar_Vikramgad_Male_FGD 1", "source_file": "Palghar_Vikramgad_Male_FGD 1.docx", "audio_file_name": "Palghar_Vikramgad_Male_FGD 1", "district": "Palghar", "interaction_subtype": "FGD", "recording_time": "65 minutes", "duration_minutes": 65, "transcriber": "Jitendra Ramchandra Kasle", "memory_jogger": "Respondent: Namaskar (greetings).\n\nRespondent: Yes.", "transcript_cues": {"pause": 10, "crosstalk": 30, "background_noise": 2, "laughs": 25, "inaudible": 3}, "state_district_block": "Maharashtra\nPalghar District\nVikramgad Block\nVillage: Dadale.", "interview_date": "6 December 2026", "start_end_time": "", "interview_type": "FGD", "participant_name_designation": "(Male Community Members) – Community Members (Farmers, Agricultural Labourers, Construction Workers, Fishing Boat Workers)", "moderator": "Heera Kawade", "observer": "", "sec2": {"hesitation": {"checked": false, "remarks": ""}, "discomfort": {"checked": false, "remarks": ""}, "pauses": {"checked": false, "remarks": ""}, "negative_facial": {"checked": false, "remarks": ""}, "enthusiasm": {"checked": false, "remarks": ""}, "other": ""}, "sec3": {"additional_opinions": {"checked": false, "remarks": ""}, "personal_experiences": {"checked": false, "remarks": ""}, "suggestions": {"checked": false, "remarks": ""}, "reference_docs": {"checked": false, "remarks": ""}, "other": ""}, "sec4_observations": "", "completed": false}];
+const STORAGE_KEY = "field_obs_data_v3_" + "palghar";
+const GROUP_SLUG = "palghar";
+
+const SEC2_ITEMS = [
+  ["hesitation", "Hesitation or reluctance while responding"],
+  ["discomfort", "Discomfort or uneasiness"],
+  ["pauses", "Long or frequent pauses"],
+  ["negative_facial", "Negative facial expressions (e.g., frowning, looking away)"],
+  ["enthusiasm", "Enthusiasm or active participation"]
+];
+
+const SEC3_ITEMS = [
+  ["additional_opinions", "Additional opinions or relevant examples"],
+  ["personal_experiences", "Personal experiences or anecdotes"],
+  ["suggestions", "Suggestions or recommendations"],
+  ["reference_docs", "Reference to relevant documents, reports, or other sources"]
+];
+
+let records = [];
+let visibleIndices = [];
+let currentVisiblePos = 0;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length === INITIAL_DATA.length) {
+        records = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  records = JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+}
+
+function buildCheckboxRows(containerId, items, sectionKey) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  items.forEach(([key, label]) => {
+    const div = document.createElement("div");
+    div.className = "obs-item";
+    div.innerHTML = `
+      <label class="obs-check">
+        <input type="checkbox" id="${sectionKey}_${key}_chk" />
+        <span>${label}</span>
+      </label>
+      <div class="obs-remarks">
+        <input type="text" id="${sectionKey}_${key}_rem" placeholder="Remarks (optional)" />
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function setupModeratorFilter() {
+  const mods = Array.from(new Set(records.map(r => r.moderator || "Unassigned"))).sort();
+  const wrap = document.getElementById("modFilterWrap");
+  const sel = document.getElementById("modFilter");
+  if (mods.length > 1) {
+    wrap.style.display = "block";
+    sel.innerHTML = `<option value="__ALL__">All Moderators (${records.length})</option>`;
+    mods.forEach(m => {
+      const cnt = records.filter(r => (r.moderator || "Unassigned") === m).length;
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = `${m} (${cnt})`;
+      sel.appendChild(opt);
+    });
+  } else {
+    wrap.style.display = "none";
+  }
+  applyFilter("__ALL__");
+}
+
+function applyFilter(modVal) {
+  visibleIndices = [];
+  records.forEach((r, idx) => {
+    if (modVal === "__ALL__" || (r.moderator || "Unassigned") === modVal) {
+      visibleIndices.push(idx);
+    }
+  });
+  currentVisiblePos = 0;
+  loadRecordByVisiblePos(0);
+}
+
+function renderDropdown() {
+  const sel = document.getElementById("recordSelect");
+  sel.innerHTML = "";
+  let doneCount = 0;
+  visibleIndices.forEach((recIdx, vPos) => {
+    const r = records[recIdx];
+    if (r.completed) doneCount++;
+    const opt = document.createElement("option");
+    opt.value = vPos;
+    const icon = r.completed ? "✓ " : "• ";
+    opt.textContent = `${icon}${vPos + 1}. ${r.audio_file_name}`;
+    sel.appendChild(opt);
+  });
+  sel.value = currentVisiblePos;
+  document.getElementById("progressText").textContent =
+    `${doneCount} of ${visibleIndices.length} shown completed • Auto-saved`;
+}
+
+function loadRecordByVisiblePos(vPos) {
+  if (!visibleIndices.length) return;
+  currentVisiblePos = vPos;
+  const r = records[visibleIndices[vPos]];
+  renderDropdown();
+
+  document.getElementById("metaBadges").innerHTML = `
+    <span class="badge ${r.completed ? "done" : "pending"}">${r.completed ? "Completed" : "Pending"}</span>
+    ${r.district ? `<span class="badge">District: ${r.district}</span>` : ""}
+    ${r.recording_time ? `<span class="badge">Duration: ${r.recording_time}</span>` : ""}
+    ${r.moderator ? `<span class="badge">${r.moderator}</span>` : ""}
+  `;
+
+  const cues = r.transcript_cues || {};
+  const cueParts = [];
+  if (cues.pause) cueParts.push(`Pauses: ${cues.pause}`);
+  if (cues.crosstalk) cueParts.push(`Crosstalk: ${cues.crosstalk}`);
+  if (cues.background_noise) cueParts.push(`Background noise: ${cues.background_noise}`);
+  if (cues.laughs) cueParts.push(`Laughs: ${cues.laughs}`);
+  if (cues.inaudible) cueParts.push(`Inaudible: ${cues.inaudible}`);
+  document.getElementById("cueBadges").innerHTML = cueParts.length
+    ? cueParts.map(c => `<span class="badge cue">${c}</span>`).join("")
+    : `<span class="badge cue">No pause/noise tags detected</span>`;
+  document.getElementById("joggerText").textContent =
+    r.memory_jogger || "No respondent intro lines found in transcript.";
+
+  document.getElementById("f_geo").value = r.state_district_block || "";
+  document.getElementById("f_date").value = r.interview_date || "";
+  document.getElementById("f_time").value = r.start_end_time || "";
+  document.getElementById("pickStart").value = "";
+  document.getElementById("pickEnd").value = "";
+  document.getElementById("f_participant").value = r.participant_name_designation || "";
+  document.getElementById("f_moderator").value = r.moderator || "";
+  document.getElementById("f_observer").value = r.observer || "";
+
+  document.querySelectorAll('input[name="f_type"]').forEach(el => {
+    el.checked = (el.value === r.interview_type);
+  });
+
+  SEC2_ITEMS.forEach(([key]) => {
+    const item = (r.sec2 && r.sec2[key]) || { checked: false, remarks: "" };
+    document.getElementById(`sec2_${key}_chk`).checked = !!item.checked;
+    document.getElementById(`sec2_${key}_rem`).value = item.remarks || "";
+  });
+  document.getElementById("s2_other").value = (r.sec2 && r.sec2.other) || "";
+
+  SEC3_ITEMS.forEach(([key]) => {
+    const item = (r.sec3 && r.sec3[key]) || { checked: false, remarks: "" };
+    document.getElementById(`sec3_${key}_chk`).checked = !!item.checked;
+    document.getElementById(`sec3_${key}_rem`).value = item.remarks || "";
+  });
+  document.getElementById("s3_other").value = (r.sec3 && r.sec3.other) || "";
+
+  document.getElementById("f_sec4").value = r.sec4_observations || "";
+  document.getElementById("f_completed").checked = !!r.completed;
+}
+
+function captureFormIntoRecord() {
+  if (!visibleIndices.length) return;
+  const r = records[visibleIndices[currentVisiblePos]];
+  r.state_district_block = document.getElementById("f_geo").value.trim();
+  r.interview_date = document.getElementById("f_date").value.trim();
+  r.start_end_time = document.getElementById("f_time").value.trim();
+  const checkedType = document.querySelector('input[name="f_type"]:checked');
+  r.interview_type = checkedType ? checkedType.value : "";
+  r.participant_name_designation = document.getElementById("f_participant").value.trim();
+  r.moderator = document.getElementById("f_moderator").value.trim();
+  r.observer = document.getElementById("f_observer").value.trim();
+
+  SEC2_ITEMS.forEach(([key]) => {
+    r.sec2[key] = {
+      checked: document.getElementById(`sec2_${key}_chk`).checked,
+      remarks: document.getElementById(`sec2_${key}_rem`).value.trim()
+    };
+  });
+  r.sec2.other = document.getElementById("s2_other").value.trim();
+
+  SEC3_ITEMS.forEach(([key]) => {
+    r.sec3[key] = {
+      checked: document.getElementById(`sec3_${key}_chk`).checked,
+      remarks: document.getElementById(`sec3_${key}_rem`).value.trim()
+    };
+  });
+  r.sec3.other = document.getElementById("s3_other").value.trim();
+
+  r.sec4_observations = document.getElementById("f_sec4").value.trim();
+  r.completed = document.getElementById("f_completed").checked;
+
+  saveState();
+  renderDropdown();
+}
+
+function to12hParts(hhmm) {
+  const [hStr, m] = hhmm.split(":");
+  let h = parseInt(hStr, 10);
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return { hm: `${h}:${m}`, ampm };
+}
+
+function onStartPicked() {
+  const s = document.getElementById("pickStart").value;
+  const r = records[visibleIndices[currentVisiblePos]];
+  if (s && r.duration_minutes) {
+    const [hStr, mStr] = s.split(":");
+    const total = (parseInt(hStr, 10) * 60 + parseInt(mStr, 10) + r.duration_minutes) % (24 * 60);
+    const eh = String(Math.floor(total / 60)).padStart(2, "0");
+    const em = String(total % 60).padStart(2, "0");
+    document.getElementById("pickEnd").value = `${eh}:${em}`;
+  }
+  syncTimeRange();
+}
+
+function syncTimeRange() {
+  const s = document.getElementById("pickStart").value;
+  const e = document.getElementById("pickEnd").value;
+  if (s && e) {
+    const sp = to12hParts(s);
+    const ep = to12hParts(e);
+    const range = sp.ampm === ep.ampm ? `${sp.hm}-${ep.hm} ${ep.ampm}` : `${sp.hm} ${sp.ampm}-${ep.hm} ${ep.ampm}`;
+    document.getElementById("f_time").value = range;
+    captureFormIntoRecord();
+  }
+}
+
+function stepRecord(delta) {
+  captureFormIntoRecord();
+  const next = currentVisiblePos + delta;
+  if (next >= 0 && next < visibleIndices.length) {
+    loadRecordByVisiblePos(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function buildExportPayload() {
+  captureFormIntoRecord();
+  // Export only currently filtered moderator's records if filtered, else all in this district
+  const targetRecs = visibleIndices.map(i => {
+    const copy = Object.assign({}, records[i]);
+    delete copy.memory_jogger;
+    delete copy.transcript_cues;
+    return copy;
+  });
+  return JSON.stringify({ exported_at: new Date().toISOString(), records: targetRecs }, null, 2);
+}
+
+function getExportFilename() {
+  const dateTag = new Date().toISOString().slice(0, 10);
+  const modSel = document.getElementById("modFilter");
+  const modPart = (modSel && modSel.value && modSel.value !== "__ALL__")
+    ? "_" + modSel.value.replace(/[^a-zA-Z0-9]+/g, "_")
+    : "";
+  return `Observation_${GROUP_SLUG}${modPart}_${dateTag}.json`;
+}
+
+async function shareOrDownload() {
+  const payload = buildExportPayload();
+  const filename = getExportFilename();
+  const blob = new Blob([payload], { type: "application/json" });
+
+  if (navigator.share) {
+    try {
+      const file = new File([blob], filename, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: "Completed Observation Sheet Data",
+          text: "Attached are the completed field observation sheets.",
+          files: [file]
+        });
+        showToast("Shared successfully!");
+        return;
+      }
+    } catch (err) {
+      if (err.name === "AbortError") return;
+    }
+  }
+  downloadJSON();
+}
+
+function downloadJSON() {
+  const payload = buildExportPayload();
+  const filename = getExportFilename();
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Saved ${filename} in Downloads! Attach via WhatsApp → 📎 Document.`);
+}
+
+function openCopyModal() {
+  const payload = buildExportPayload();
+  const ta = document.getElementById("copyTextArea");
+  ta.value = payload;
+  document.getElementById("copyModal").style.display = "flex";
+}
+
+function closeCopyModal() {
+  document.getElementById("copyModal").style.display = "none";
+}
+
+async function copyTextNow() {
+  const ta = document.getElementById("copyTextArea");
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(ta.value);
+    } else {
+      document.execCommand("copy");
+    }
+    showToast("Copied! Now paste directly into WhatsApp chat.");
+    closeCopyModal();
+  } catch (e) {
+    showToast("Long-press inside the box and tap Copy.");
+  }
+}
+
+buildCheckboxRows("sec2Container", SEC2_ITEMS, "sec2");
+buildCheckboxRows("sec3Container", SEC3_ITEMS, "sec3");
+loadState();
+setupModeratorFilter();
+
+document.getElementById("modFilter").addEventListener("change", (e) => {
+  captureFormIntoRecord();
+  applyFilter(e.target.value);
+});
+document.getElementById("recordSelect").addEventListener("change", (e) => {
+  captureFormIntoRecord();
+  loadRecordByVisiblePos(parseInt(e.target.value, 10));
+});
+document.addEventListener("input", (e) => {
+  if (!["recordSelect", "modFilter", "pickStart", "pickEnd", "copyTextArea"].includes(e.target.id)) {
+    captureFormIntoRecord();
+  }
+});
+document.addEventListener("change", (e) => {
+  if (!["recordSelect", "modFilter", "pickStart", "pickEnd", "copyTextArea"].includes(e.target.id)) {
+    captureFormIntoRecord();
+  }
+});
+</script>
+</body>
+</html>

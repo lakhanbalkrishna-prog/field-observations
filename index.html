@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>District-Wise Field Observation Forms</title>
+<style>
+  :root { --primary: #1a4d7c; --accent: #0f8a5f; --bg: #f3f6fa; --border: #d7e0ea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: #1f2937; }
+  header { background: var(--primary); color: #fff; padding: 20px 16px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 6px 0 0; font-size: 13px; opacity: 0.9; }
+  .wrap { max-width: 820px; margin: 18px auto; padding: 0 14px 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
+  .meta { font-size: 13px; color: #475569; margin-bottom: 12px; line-height: 1.45; }
+  .actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; text-align: center; text-decoration: none; border: none; border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-open { background: var(--primary); color: #fff; }
+  .btn-copy { background: #e2e8f0; color: #1e293b; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Post-Interview Observation Forms — District Links</h1>
+  <p>Total Interviews: 90 across 4 form(s). Select your district below.</p>
+</header>
+<div class="wrap">
+  <div class="grid">
+    
+        <div class="card">
+          <div>
+            <h2>Dhule</h2>
+            <div class="meta">
+              <b>Interviews:</b> 22<br/>
+              <b>Moderators:</b> Heera Kawade, Saibu Vaidu
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-open" href="dhule.html">Open Form</a>
+            <button class="btn btn-copy" type="button" onclick="copyLink('dhule.html')">Copy Link</button>
+          </div>
+        </div>
+        
+
+        <div class="card">
+          <div>
+            <h2>Nandurbar</h2>
+            <div class="meta">
+              <b>Interviews:</b> 22<br/>
+              <b>Moderators:</b> Heera Kawade, Saibu Vaidu
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-open" href="nandurbar.html">Open Form</a>
+            <button class="btn btn-copy" type="button" onclick="copyLink('nandurbar.html')">Copy Link</button>
+          </div>
+        </div>
+        
+
+        <div class="card">
+          <div>
+            <h2>Nashik</h2>
+            <div class="meta">
+              <b>Interviews:</b> 21<br/>
+              <b>Moderators:</b> Heera Kawade, Hira Kawade, Saibu Vaidu
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-open" href="nashik.html">Open Form</a>
+            <button class="btn btn-copy" type="button" onclick="copyLink('nashik.html')">Copy Link</button>
+          </div>
+        </div>
+        
+
+        <div class="card">
+          <div>
+            <h2>Palghar</h2>
+            <div class="meta">
+              <b>Interviews:</b> 25<br/>
+              <b>Moderators:</b> Heera Kawade, Saibu, Saibu Vaidu, Saibu Vaidu & Heera Kawade
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-open" href="palghar.html">Open Form</a>
+            <button class="btn btn-copy" type="button" onclick="copyLink('palghar.html')">Copy Link</button>
+          </div>
+        </div>
+        
+  </div>
+</div>
+<div class="toast" id="toast">Link copied!</div>
+<script>
+function copyLink(file) {
+  const url = new URL(file, window.location.href).href;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url);
+  }
+  const t = document.getElementById("toast");
+  t.textContent = "Copied link: " + url;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2500);
+}
+</script>
+</body>
+</html>
